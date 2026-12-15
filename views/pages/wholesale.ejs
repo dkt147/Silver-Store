@@ -1,0 +1,36 @@
+<%- include('../partials/header') %>
+<section class="ws-hero">
+  <div class="wrap ws-hero-inner">
+    <div>
+      <div class="kicker"><%= t('wholesale') %></div>
+      <h1><%= t('wsTitle') %></h1>
+      <p><%= t('wsText') %></p>
+    </div>
+    <div class="ws-art"><img src="/art/tennis-silver.svg" alt=""><img src="/art/necklace-silver.svg" alt=""></div>
+  </div>
+</section>
+<div class="wrap ws-points">
+  <div><%- icon('box', 28) %><b><%= t('ws1') %></b><span><%= t('ws1t') %></span></div>
+  <div><%- icon('grid', 28) %><b><%= t('ws2') %></b><span><%= t('ws2t') %></span></div>
+  <div><%- icon('gem', 28) %><b><%= t('ws3') %></b><span><%= t('ws3t') %></span></div>
+  <div><%- icon('truck', 28) %><b><%= t('ws4') %></b><span><%= t('ws4t') %></span></div>
+</div>
+<div class="wrap">
+  <form class="panel ws-form" data-wholesale novalidate>
+    <div class="fields">
+      <label><%= t('company') %> *<input name="company" required autocomplete="organization"></label>
+      <label><%= t('fullName') %> *<input name="name" required autocomplete="name"></label>
+      <label><%= t('email') %> *<input name="email" type="email" required autocomplete="email"></label>
+      <label><%= t('phone') %><input name="phone" type="tel" autocomplete="tel"></label>
+      <label><%= t('country') %> *<input name="country" required autocomplete="country-name"></label>
+      <label><%= t('website') %><input name="website" placeholder="www… / @…"></label>
+      <label><%= t('interest') %><input name="interest" placeholder="<%= CATEGORIES.slice(0, 4).map((c) => name(c)).join(', ') %>"></label>
+      <label><%= t('quantity') %><input name="quantity" placeholder="100–500"></label>
+      <label class="full"><%= t('message') %><textarea name="message" rows="4"></textarea></label>
+    </div>
+    <div class="form-error" data-error hidden></div>
+    <div class="form-ok" data-ok hidden><%- icon('check', 20) %> <%= t('sent') %></div>
+    <button class="btn dark lg"><%= t('send') %></button>
+  </form>
+</div>
+<%- include('../partials/footer') %>

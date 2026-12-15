@@ -1,0 +1,42 @@
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <div class="logo light"><%= config.brand %></div>
+      <p><%= t('footerAbout') %></p>
+      <p class="small"><%- icon('mail', 16) %> <%= config.email %><br><%- icon('phone', 16) %> <%= config.phone %></p>
+    </div>
+    <div>
+      <h4><%= t('shop') %></h4>
+      <% for (const c of CATEGORIES) { %><a href="/c/<%= c.slug %>"><%= name(c) %></a><% } %>
+    </div>
+    <div>
+      <h4><%= t('help') %></h4>
+      <a href="/wholesale"><%= t('wholesale') %></a>
+      <a href="/cart"><%= t('cart') %></a>
+      <a href="/favorites"><%= t('favorites') %></a>
+      <span class="muted-link"><%= t('shippingReturns') %></span>
+      <span class="muted-link"><%= t('sizeGuide') %></span>
+      <span class="muted-link"><%= t('faq') %></span>
+    </div>
+    <div>
+      <h4><%= t('newsletter') %></h4>
+      <p class="small"><%= t('newsletterText') %></p>
+      <form class="newsletter" data-newsletter>
+        <input type="email" name="email" placeholder="<%= t('email') %>" required>
+        <button class="btn dark"><%= t('subscribe') %></button>
+      </form>
+      <p class="small form-msg" data-msg hidden><%= t('subscribed') %></p>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© <%= new Date().getFullYear() %> <%= config.brand %> · <%= t('privacy') %> · <%= t('termsPage') %></span>
+    <span class="pay-marks"><span>VISA</span><span>Mastercard</span><span>Troy</span><span><%= lang === 'tr' ? 'Havale/EFT' : 'Bank transfer' %></span></span>
+  </div>
+  <div class="wrap demo-note"><%= t('demoNote') %></div>
+</footer>
+<div class="toast" hidden></div>
+<script src="/js/app.js" defer></script>
+</body>
+</html>

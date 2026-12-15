@@ -1,0 +1,82 @@
+<%- include('../partials/header') %>
+
+<section class="hero" data-slider>
+  <% const slides = [
+    { k: 'heroKicker', h: 'heroTitle', p: 'heroText', c: 'heroCta', href: '/all', arts: [['necklace', 'silver'], ['hoops', 'silver'], ['ring-stones', 'silver']] },
+    { k: 'hero2Kicker', h: 'hero2Title', p: 'hero2Text', c: 'hero2Cta', href: '/new', arts: [['ring', 'rose'], ['studs', 'silver'], ['chain', 'gold']] },
+    { k: 'hero3Kicker', h: 'hero3Title', p: 'hero3Text', c: 'hero3Cta', href: '/wholesale', arts: [['tennis', 'silver'], ['band', 'silver'], ['set', 'silver']] },
+  ]; %>
+  <% slides.forEach((s, i) => { %>
+  <div class="slide <%= i === 0 ? 'on' : '' %>">
+    <div class="wrap slide-inner">
+      <div class="slide-text">
+        <div class="kicker"><%= t(s.k) %></div>
+        <h1><%= t(s.h) %></h1>
+        <p><%= t(s.p) %></p>
+        <a class="btn dark lg" href="<%= s.href %>"><%= t(s.c) %> <%- icon('right', 18) %></a>
+      </div>
+      <div class="slide-art">
+        <img class="a1" src="/art/<%= s.arts[0][0] %>-<%= s.arts[0][1] %>.svg" alt="">
+        <img class="a2" src="/art/<%= s.arts[1][0] %>-<%= s.arts[1][1] %>.svg" alt="">
+        <img class="a3" src="/art/<%= s.arts[2][0] %>-<%= s.arts[2][1] %>.svg" alt="">
+      </div>
+    </div>
+  </div>
+  <% }) %>
+  <div class="wrap dots"><% slides.forEach((_, i) => { %><button class="<%= i === 0 ? 'on' : '' %>" data-dot="<%= i %>" aria-label="Slide <%= i + 1 %>"></button><% }) %></div>
+</section>
+
+<section class="wrap cat-tiles">
+  <% for (const c of CATEGORIES) { %>
+    <a class="tile" href="/c/<%= c.slug %>"><img src="/art/<%= c.art %>-silver.svg" alt="" loading="lazy"><span><%= name(c) %></span></a>
+  <% } %>
+  <a class="tile all" href="/all"><span class="tile-icon"><%- icon('grid', 30) %></span><span><%= t('allCategories') %></span></a>
+</section>
+
+<section class="wrap trust">
+  <div><%- icon('truck', 28) %><b><%= t('trustShip') %></b><span><%= t('trustShipText', { amount: money(config.freeShippingFrom) }) %></span></div>
+  <div><%- icon('return', 28) %><b><%= t('trustReturn', { days: config.returnDays }) %></b><span><%= t('trustReturnText') %></span></div>
+  <div><%- icon('gem', 28) %><b><%= t('trustCert') %></b><span><%= t('trustCertText') %></span></div>
+  <div><%- icon('shield', 28) %><b><%= t('trustPay') %></b><span><%= t('trustPayText') %></span></div>
+</section>
+
+<section class="wrap block">
+  <div class="block-head"><h2><%= t('trending') %></h2><a href="/bestsellers"><%= t('viewAll') %> <%- icon('right', 16) %></a></div>
+  <div class="rail" data-rail>
+    <button class="rail-btn prev" data-rail-prev aria-label="Previous"><%- icon('left', 20) %></button>
+    <div class="rail-track"><% for (const p of trending) { %><%- include('../partials/card', { p }) %><% } %></div>
+    <button class="rail-btn next" data-rail-next aria-label="Next"><%- icon('right', 20) %></button>
+  </div>
+</section>
+
+<section class="wrap block deals-block">
+  <div class="deals-intro">
+    <div class="kicker"><%= t('deals') %></div>
+    <h2><%= t('dealsTitle') %></h2>
+    <p><%= t('dealsText') %></p>
+    <a class="btn dark" href="/deals"><%= t('viewAll') %> <%- icon('right', 16) %></a>
+  </div>
+  <div class="grid four"><% for (const p of deals) { %><%- include('../partials/card', { p }) %><% } %></div>
+</section>
+
+<section class="wrap block">
+  <div class="block-head"><h2><%= t('newIn') %></h2><a href="/new"><%= t('viewAll') %> <%- icon('right', 16) %></a></div>
+  <div class="rail" data-rail>
+    <button class="rail-btn prev" data-rail-prev aria-label="Previous"><%- icon('left', 20) %></button>
+    <div class="rail-track"><% for (const p of newIn) { %><%- include('../partials/card', { p }) %><% } %></div>
+    <button class="rail-btn next" data-rail-next aria-label="Next"><%- icon('right', 20) %></button>
+  </div>
+</section>
+
+<section class="wrap block">
+  <div class="ws-banner">
+    <div>
+      <div class="kicker"><%= t('wholesale') %></div>
+      <h2><%= t('wholesaleTitle') %></h2>
+      <p><%= t('wholesaleText') %></p>
+    </div>
+    <a class="btn light lg" href="/wholesale"><%- icon('store', 20) %> <%= t('wholesaleCta') %></a>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

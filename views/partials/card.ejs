@@ -1,0 +1,22 @@
+<% const off = discountPct(p); %>
+<article class="card" data-product="<%= p.id %>">
+  <a class="card-img" href="/p/<%= p.slug %>">
+    <img src="<%= img(p) %>" alt="<%= name(p.name) %>" loading="lazy" width="400" height="400">
+    <% if (p.badge) { %><span class="badge b-<%= p.badge %>"><%= t('badge_' + p.badge) %></span><% } %>
+  </a>
+  <button class="fav" data-fav="<%= p.id %>" aria-label="<%= t('favorites') %>"><%- icon('heart', 21) %></button>
+  <div class="card-body">
+    <a href="/p/<%= p.slug %>" class="card-name"><%= name(p.name) %></a>
+    <div class="rating"><span class="stars" style="--r: <%= p.rating %>"></span><span><%= p.rating.toFixed(1) %></span><span class="muted">(<%= p.reviews %>)</span></div>
+    <div class="price-row">
+      <% if (off) { %><span class="old"><%= money(p.oldPrice) %></span><% } %>
+      <span class="price"><%= money(p.price) %></span>
+      <% if (off) { %><span class="off"><%= lang === 'tr' ? '%' + off : '-' + off + '%' %></span><% } %>
+    </div>
+    <div class="chips">
+      <% if (p.price >= config.freeShippingFrom) { %><span class="chip ship"><%- icon('truck', 14) %><%= t('freeShipping') %></span><% } %>
+      <% if (p.stock > 0 && p.stock <= 12) { %><span class="chip low"><%= t('lowStock', { n: p.stock }) %></span><% } else { %><span class="chip fast"><%= t('fastDelivery') %></span><% } %>
+    </div>
+    <button class="btn add" data-add="<%= p.id %>" <%= p.sizes ? `data-needs-size=${p.slug}` : '' %>><%= t('addToCart') %></button>
+  </div>
+</article>

@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<div class="wrap crumbs"><a href="/"><%= t('home') %></a> / <span><%= t('cartTitle') %></span></div>
+<div class="wrap"><h1 class="page-title"><%= t('cartTitle') %> <span class="muted small" data-cart-n></span></h1></div>
+<div class="wrap cart-layout" data-cart-page>
+  <section class="cart-lines" data-lines><div class="loading"></div></section>
+  <aside class="summary" data-summary hidden>
+    <h3><%= t('orderSummary') %></h3>
+    <div class="free-bar"><div class="free-text" data-free-text></div><div class="bar"><span data-free-bar></span></div></div>
+    <div class="sum-row"><span><%= t('subtotal') %></span><b data-subtotal></b></div>
+    <div class="sum-row"><span><%= t('shipping') %></span><b data-shipping></b></div>
+    <div class="sum-row total"><span><%= t('total') %></span><b data-total></b></div>
+    <a class="btn dark lg full" href="/checkout" data-go-checkout><%= t('checkout') %> <%- icon('right', 18) %></a>
+    <ul class="perks small"><li><%- icon('shield', 18) %> <%= t('trustPay') %></li><li><%- icon('return', 18) %> <%= t('trustReturn', { days: config.returnDays }) %></li></ul>
+  </aside>
+</div>
+<template data-empty-tpl><div class="empty"><%- icon('cart', 44) %><p><%= t('cartEmpty') %></p><a class="btn dark" href="/all"><%= t('continueShopping') %></a></div></template>
+<%- include('../partials/footer') %>

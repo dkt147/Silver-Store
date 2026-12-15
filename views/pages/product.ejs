@@ -1,0 +1,79 @@
+<%- include('../partials/header') %>
+<% const off = discountPct(p); const gallery = p.images.length ? p.images : [img(p), `/art/${p.art}-${p.finish === 'silver' ? 'gold' : 'silver'}.svg`, `/art/${cat.art}-${p.finish}.svg`]; %>
+<div class="wrap crumbs"><a href="/"><%= t('home') %></a> / <a href="/c/<%= cat.slug %>"><%= name(cat) %></a> / <span><%= name(p.name) %></span></div>
+
+<div class="wrap product" data-product-page="<%= p.id %>">
+  <div class="gallery">
+    <div class="thumbs"><% gallery.forEach((g, i) => { %><button class="<%= i === 0 ? 'on' : '' %>" data-thumb="<%= g %>"><img src="<%= g %>" alt=""></button><% }) %></div>
+    <div class="main-img">
+      <img src="<%= gallery[0] %>" alt="<%= name(p.name) %>" data-main-img width="600" height="600">
+      <% if (p.badge) { %><span class="badge b-<%= p.badge %>"><%= t('badge_' + p.badge) %></span><% } %>
+      <button class="fav big" data-fav="<%= p.id %>" aria-label="<%= t('favorites') %>"><%- icon('heart', 24) %></button>
+    </div>
+  </div>
+
+  <div class="buybox">
+    <h1><%= name(p.name) %></h1>
+    <div class="rating lg"><span class="stars" style="--r: <%= p.rating %>"></span><b><%= p.rating.toFixed(1) %></b><span class="muted"><%= t('reviews', { n: p.reviews }) %></span><span class="sku"><%= t('spec_sku') %>: <%= p.sku %></span></div>
+    <div class="price-row big">
+      <% if (off) { %><span class="old"><%= money(p.oldPrice) %></span><% } %>
+      <span class="price"><%= money(p.price) %></span>
+      <% if (off) { %><span class="off"><%= lang === 'tr' ? '%' + off : '-' + off + '%' %></span><% } %>
+    </div>
+    <div class="chips">
+      <span class="chip"><%- icon('gem', 14) %> <%= t('spec_material_v') %></span>
+      <span class="chip"><span class="swatch sw-<%= p.finish %>"></span><%= t('finish_' + p.finish) %></span>
+      <% if (p.stone !== 'none') { %><span class="chip"><%= t('stone_' + p.stone) %></span><% } %>
+    </div>
+
+    <% if (p.sizes) { %>
+    <div class="sizes">
+      <div class="label"><%= t('size') %> <span class="muted small">(EU)</span></div>
+      <div class="size-list"><% for (const s of p.sizes) { %><button data-size="<%= s %>"><%= s %></button><% } %></div>
+      <div class="size-err" hidden><%= t('chooseSize') %></div>
+    </div>
+    <% } %>
+
+    <div class="buy-row">
+      <div class="qty"><button data-qty="-1" aria-label="-"><%- icon('minus', 16) %></button><input value="1" inputmode="numeric" data-qty-input aria-label="<%= t('qty') %>"><button data-qty="1" aria-label="+"><%- icon('plus', 16) %></button></div>
+      <button class="btn dark lg grow" data-add-detail <%= p.stock ? '' : 'disabled' %>><%- icon('cart', 20) %> <%= p.stock ? t('addToCart') : t('outOfStock') %></button>
+    </div>
+    <button class="btn outline lg full" data-buy-now <%= p.stock ? '' : 'disabled' %>><%= t('buyNow') %></button>
+
+    <div class="stock-line <%= p.stock <= 12 ? 'low' : '' %>"><%- icon(p.stock <= 12 ? 'box' : 'check', 18) %> <%= p.stock <= 12 ? t('lowStock', { n: p.stock }) : t('inStock') %> · <%= t('fastDelivery') %></div>
+
+    <ul class="perks">
+      <li><%- icon('truck', 20) %> <%= t('trustShipText', { amount: money(config.freeShippingFrom) }) %> – <%= t('trustShip') %></li>
+      <li><%- icon('return', 20) %> <%= t('trustReturn', { days: config.returnDays }) %> · <%= t('trustReturnText') %></li>
+      <li><%- icon('shield', 20) %> <%= t('trustPay') %> · <%= t('trustPayText') %></li>
+    </ul>
+  </div>
+</div>
+
+<div class="wrap tabs-wrap">
+  <div class="tabs" data-tabs>
+    <button class="on" data-tab="desc"><%= t('description') %></button>
+    <button data-tab="specs"><%= t('specs') %></button>
+    <button data-tab="delivery"><%= t('delivery') %></button>
+  </div>
+  <div class="tab-body" data-panel="desc"><p><%= description %></p></div>
+  <div class="tab-body" data-panel="specs" hidden>
+    <table class="specs">
+      <tr><th><%= t('spec_material') %></th><td><%= t('spec_material_v') %></td></tr>
+      <tr><th><%= t('spec_finish') %></th><td><%= t('finish_' + p.finish) %></td></tr>
+      <tr><th><%= t('spec_stone') %></th><td><%= t('stone_' + p.stone) %></td></tr>
+      <tr><th><%= t('spec_weight') %></th><td><%= p.weight %> g</td></tr>
+      <tr><th><%= t('spec_sku') %></th><td><%= p.sku %></td></tr>
+    </table>
+  </div>
+  <div class="tab-body" data-panel="delivery" hidden><p><%= t('deliveryText', { amount: money(config.freeShippingFrom), days: config.returnDays }) %></p></div>
+</div>
+
+<section class="wrap block">
+  <div class="block-head"><h2><%= t('similar') %></h2></div>
+  <div class="grid five"><% for (const s of similar) { %><%- include('../partials/card', { p: s }) %><% } %></div>
+</section>
+
+<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: name(p.name), sku: p.sku, description, brand: { '@type': 'Brand', name: config.brand }, offers: { '@type': 'Offer', priceCurrency: cur, price: (p.price * rate).toFixed(2), availability: p.stock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' } }).replace(/</g, '\\u003c') %></script>
+
+<%- include('../partials/footer') %>

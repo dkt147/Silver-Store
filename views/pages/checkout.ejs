@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+<div class="wrap crumbs"><a href="/"><%= t('home') %></a> / <a href="/cart"><%= t('cartTitle') %></a> / <span><%= t('checkout') %></span></div>
+<div class="wrap"><h1 class="page-title"><%= t('checkout') %></h1></div>
+<form class="wrap checkout-layout" data-checkout novalidate>
+  <section>
+    <div class="panel">
+      <h3><span class="step">1</span> <%= t('contactInfo') %></h3>
+      <div class="fields">
+        <label><%= t('fullName') %> *<input name="name" autocomplete="name" required></label>
+        <label><%= t('email') %> *<input name="email" type="email" autocomplete="email" required></label>
+        <label><%= t('phone') %> *<input name="phone" type="tel" autocomplete="tel" required></label>
+      </div>
+    </div>
+    <div class="panel">
+      <h3><span class="step">2</span> <%= t('shippingAddress') %></h3>
+      <div class="fields">
+        <label><%= t('country') %> *<input name="country" autocomplete="country-name" required value="<%= lang === 'tr' ? 'Türkiye' : '' %>"></label>
+        <label><%= t('city') %> *<input name="city" autocomplete="address-level2" required></label>
+        <label><%= t('zip') %><input name="zip" autocomplete="postal-code"></label>
+        <label class="full"><%= t('address') %> *<textarea name="address" rows="3" autocomplete="street-address" required></textarea></label>
+        <label class="full"><%= t('note') %><textarea name="note" rows="2"></textarea></label>
+      </div>
+    </div>
+    <div class="panel">
+      <h3><span class="step">3</span> <%= t('payment') %></h3>
+      <label class="pay-opt"><input type="radio" name="payment" value="transfer" checked><div><b><%= t('pay_transfer') %></b><span><%= t('pay_transferText') %></span></div></label>
+      <label class="pay-opt disabled"><input type="radio" name="payment" value="card" disabled><div><b><%= t('pay_card') %> <em class="soon"><%= t('soon') %></em></b><span><%= t('pay_cardText') %></span></div></label>
+    </div>
+  </section>
+  <aside class="summary">
+    <h3><%= t('orderSummary') %></h3>
+    <div class="mini-lines" data-mini-lines></div>
+    <div class="sum-row"><span><%= t('subtotal') %></span><b data-subtotal></b></div>
+    <div class="sum-row"><span><%= t('shipping') %></span><b data-shipping></b></div>
+    <div class="sum-row total"><span><%= t('total') %></span><b data-total></b></div>
+    <div class="form-error" data-error hidden></div>
+    <button class="btn dark lg full" data-place><%= t('placeOrder') %></button>
+    <p class="small muted"><%= t('terms') %></p>
+  </aside>
+</form>
+<%- include('../partials/footer') %>

@@ -1,0 +1,66 @@
+<%- include('../partials/header') %>
+<% const shown = (v) => (v === null ? '' : Math.round(v * rate)); %>
+<div class="wrap crumbs"><a href="/"><%= t('home') %></a> / <span><%= heading %></span></div>
+
+<div class="wrap list-head">
+  <div><h1 class="page-title"><%= heading %></h1><span class="muted"><%= t('results', { n: total }) %></span></div>
+  <div class="list-tools">
+    <button class="btn outline filter-toggle" data-toggle-filters><%- icon('filter', 18) %> <%= t('filters') %></button>
+    <label class="sort"><%= t('sort') %>
+      <select data-sort>
+        <% for (const s of ['popular', 'new', 'price_asc', 'price_desc', 'rating']) { %><option value="<%= s %>" <%= f.sort === s ? 'selected' : '' %>><%= t('sort_' + s) %></option><% } %>
+      </select>
+    </label>
+  </div>
+</div>
+
+<div class="wrap list-layout">
+  <aside class="filters">
+    <form method="get" data-filter-form>
+      <% if (f.q) { %><input type="hidden" name="q" value="<%= f.q %>"><% } %>
+      <input type="hidden" name="sort" value="<%= f.sort %>">
+      <% if (!f.cat) { %>
+      <div class="fgroup">
+        <h4><%= t('category') %></h4>
+        <% for (const c of CATEGORIES) { if (!counts.category[c.slug]) continue; %>
+          <a class="fcat" href="/c/<%= c.slug %><%= f.q ? `?q=${encodeURIComponent(f.q)}` : '' %>"><%= name(c) %> <span><%= counts.category[c.slug] %></span></a>
+        <% } %>
+      </div>
+      <% } %>
+      <div class="fgroup">
+        <h4><%= t('finish') %></h4>
+        <% for (const x of FINISHES) { if (!counts.finish[x]) continue; %>
+          <label class="check"><input type="checkbox" name="finish" value="<%= x %>" <%= f.finish.includes(x) ? 'checked' : '' %>><span class="swatch sw-<%= x %>"></span><%= t('finish_' + x) %> <span class="n"><%= counts.finish[x] %></span></label>
+        <% } %>
+      </div>
+      <div class="fgroup">
+        <h4><%= t('stone') %></h4>
+        <% for (const x of STONES) { if (!counts.stone[x]) continue; %>
+          <label class="check"><input type="checkbox" name="stone" value="<%= x %>" <%= f.stone.includes(x) ? 'checked' : '' %>><%= t('stone_' + x) %> <span class="n"><%= counts.stone[x] %></span></label>
+        <% } %>
+      </div>
+      <div class="fgroup">
+        <h4><%= t('price') %> (<%= cur %>)</h4>
+        <div class="price-range">
+          <input type="number" name="min" min="0" placeholder="<%= t('min') %>" value="<%= shown(f.min) %>">
+          <span>–</span>
+          <input type="number" name="max" min="0" placeholder="<%= t('max') %>" value="<%= shown(f.max) %>">
+        </div>
+      </div>
+      <div class="fgroup factions">
+        <button class="btn dark"><%= t('apply') %></button>
+        <a class="btn outline" href="<%= path %><%= f.q ? `?q=${encodeURIComponent(f.q)}` : '' %>"><%= t('clear') %></a>
+      </div>
+    </form>
+  </aside>
+
+  <section>
+    <% if (items.length) { %>
+      <div class="grid"><% for (const p of items) { %><%- include('../partials/card', { p }) %><% } %></div>
+    <% } else { %>
+      <div class="empty"><%- icon('search', 40) %><p><%= t('noResults') %></p><a class="btn dark" href="/all"><%= t('allCategories') %></a></div>
+    <% } %>
+  </section>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="<%= lang %>">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <meta name="description" content="<%= typeof metaDescription !== 'undefined' ? metaDescription : config.tagline[lang] %>">
+  <link rel="icon" href="/art/ring-solitaire-silver.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <script>window.STORE = <%- JSON.stringify({ lang, cur, rate, locale: lang === 'tr' ? 'tr-TR' : 'en-GB', freeShippingFrom: config.freeShippingFrom, shippingFee: config.shippingFee, txt: { added: t('added'), chooseSize: t('chooseSize'), remove: t('remove'), free: t('free'), freeLeft: t('freeLeft'), freeReached: t('freeReached'), cartEmpty: t('cartEmpty'), required: t('required'), size: t('size'), favEmpty: t('favEmpty'), reviews: t('reviews') } }).replace(/</g, '\\u003c') %>;</script>
+</head>
+<body>
+<div class="announce"><%= t('announce', { amount: money(config.freeShippingFrom), days: config.returnDays }) %></div>
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <button class="icon-btn menu-btn" data-open-drawer aria-label="Menu"><%- icon('menu', 26) %></button>
+    <a class="logo" href="/"><%= config.brand %></a>
+    <form class="search" action="/search" role="search" autocomplete="off">
+      <input name="q" type="search" placeholder="<%= t('search') %>" value="<%= typeof f !== 'undefined' ? f.q : '' %>" aria-label="<%= t('search') %>" data-suggest>
+      <button aria-label="<%= t('search') %>"><%- icon('search', 20) %></button>
+      <div class="suggest" hidden></div>
+    </form>
+    <div class="header-actions">
+      <div class="prefs">
+        <a href="<%= switchUrl('lang', lang === 'tr' ? 'en' : 'tr') %>" class="pref" title="Language"><%- icon('globe', 18) %><%= lang === 'tr' ? 'EN' : 'TR' %></a>
+        <select class="pref-cur" aria-label="Currency" data-currency>
+          <% for (const c of Object.keys(config.currencies)) { %><option value="<%= c %>" <%= c === cur ? 'selected' : '' %>><%= c %></option><% } %>
+        </select>
+      </div>
+      <a class="icon-btn" href="/wholesale" title="<%= t('account') %>"><%- icon('user', 25) %></a>
+      <a class="icon-btn" href="/favorites" title="<%= t('favorites') %>"><%- icon('heart', 25) %><span class="count" data-fav-count hidden>0</span></a>
+      <a class="icon-btn" href="/cart" title="<%= t('cart') %>"><%- icon('cart', 26) %><span class="count dark" data-cart-count>0</span></a>
+    </div>
+  </div>
+  <nav class="catnav">
+    <div class="wrap catnav-row">
+      <a href="/new"><%= t('newArrivals') %></a>
+      <a href="/bestsellers"><%= t('bestSellers') %></a>
+      <% for (const c of CATEGORIES.slice(0, 5)) { %>
+        <div class="has-menu">
+          <a href="/c/<%= c.slug %>"><%= name(c) %> <%- icon('chevron', 15) %></a>
+          <div class="menu">
+            <a href="/c/<%= c.slug %>"><%= t('viewAll') %></a>
+            <a href="/c/<%= c.slug %>?finish=silver"><%= t('finish_silver') %></a>
+            <a href="/c/<%= c.slug %>?finish=gold"><%= t('finish_gold') %></a>
+            <a href="/c/<%= c.slug %>?finish=rose"><%= t('finish_rose') %></a>
+            <a href="/c/<%= c.slug %>?stone=zircon"><%= t('stone_zircon') %></a>
+            <a href="/c/<%= c.slug %>?stone=pearl"><%= t('stone_pearl') %></a>
+          </div>
+        </div>
+      <% } %>
+      <a href="/c/mens"><%= name(CATEGORIES[5]) %></a>
+      <a href="/deals" class="deal-link"><%= t('deals') %></a>
+      <a href="/wholesale"><%= t('wholesale') %></a>
+    </div>
+  </nav>
+</header>
+
+<div class="drawer" hidden>
+  <div class="drawer-panel">
+    <div class="drawer-head"><span class="logo"><%= config.brand %></span><button class="icon-btn" data-close-drawer aria-label="Close"><%- icon('x') %></button></div>
+    <a href="/new"><%= t('newArrivals') %></a>
+    <a href="/bestsellers"><%= t('bestSellers') %></a>
+    <% for (const c of CATEGORIES) { %><a href="/c/<%= c.slug %>"><%= name(c) %></a><% } %>
+    <a href="/deals"><%= t('deals') %></a>
+    <a href="/wholesale"><%= t('wholesale') %></a>
+    <a href="/favorites"><%= t('favorites') %></a>
+    <div class="drawer-prefs">
+      <a href="<%= switchUrl('lang', 'en') %>" class="<%= lang === 'en' ? 'on' : '' %>">English</a>
+      <a href="<%= switchUrl('lang', 'tr') %>" class="<%= lang === 'tr' ? 'on' : '' %>">Türkçe</a>
+    </div>
+  </div>
+</div>
+<main>
