@@ -8,9 +8,9 @@
   <link rel="icon" href="/art/ring-solitaire-silver.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
-  <script>window.STORE = <%- JSON.stringify({ lang, cur, rate, locale: lang === 'tr' ? 'tr-TR' : 'en-GB', freeShippingFrom: config.freeShippingFrom, shippingFee: config.shippingFee, txt: { added: t('added'), chooseSize: t('chooseSize'), remove: t('remove'), free: t('free'), freeLeft: t('freeLeft'), freeReached: t('freeReached'), cartEmpty: t('cartEmpty'), required: t('required'), size: t('size'), favEmpty: t('favEmpty'), reviews: t('reviews') } }).replace(/</g, '\\u003c') %>;</script>
+  <script>window.STORE = <%- JSON.stringify({ lang, cur, rate, locale: lang === 'tr' ? 'tr-TR' : 'en-GB', freeShippingFrom: config.freeShippingFrom, shippingFee: config.shippingFee, txt: { added: t('added'), chooseSize: t('chooseSize'), remove: t('remove'), free: t('free'), freeLeft: t('freeLeft'), freeReached: t('freeReached'), cartEmpty: t('cartEmpty'), required: t('required'), size: t('size'), favEmpty: t('favEmpty'), reviews: t('reviews'), singlePay: t('singlePay'), nInst: t('nInst'), perMonth: t('perMonth'), cardNotReady: t('cardNotReady'), chatError: t('chatError'), chatSent: t('chatSent') }, instRates: config.installmentRates }).replace(/</g, '\\u003c') %>;</script>
 </head>
 <body>
 <div class="announce"><%= t('announce', { amount: money(config.freeShippingFrom), days: config.returnDays }) %></div>
@@ -31,7 +31,7 @@
           <% for (const c of Object.keys(config.currencies)) { %><option value="<%= c %>" <%= c === cur ? 'selected' : '' %>><%= c %></option><% } %>
         </select>
       </div>
-      <a class="icon-btn" href="/wholesale" title="<%= t('account') %>"><%- icon('user', 25) %></a>
+      <a class="icon-btn" href="/track" title="<%= t('trackTitle') %>"><%- icon('user', 25) %></a>
       <a class="icon-btn" href="/favorites" title="<%= t('favorites') %>"><%- icon('heart', 25) %><span class="count" data-fav-count hidden>0</span></a>
       <a class="icon-btn" href="/cart" title="<%= t('cart') %>"><%- icon('cart', 26) %><span class="count dark" data-cart-count>0</span></a>
     </div>
@@ -61,18 +61,24 @@
 </header>
 
 <div class="drawer" hidden>
-  <div class="drawer-panel">
+  <nav class="drawer-panel" aria-label="<%= t('allCategories') %>">
     <div class="drawer-head"><span class="logo"><%= config.brand %></span><button class="icon-btn" data-close-drawer aria-label="Close"><%- icon('x') %></button></div>
+    <h5><%= t('allCategories') %></h5>
+    <% for (const c of CATEGORIES) { %><a href="/c/<%= c.slug %>"><img src="/art/<%= c.art %>-silver.svg" alt="" loading="lazy"><%= name(c) %></a><% } %>
+    <a href="/all"><span class="drawer-ic"><%- icon('grid', 20) %></span><%= t('viewAll') %></a>
+    <h5><%= t('shop') %></h5>
     <a href="/new"><%= t('newArrivals') %></a>
     <a href="/bestsellers"><%= t('bestSellers') %></a>
-    <% for (const c of CATEGORIES) { %><a href="/c/<%= c.slug %>"><%= name(c) %></a><% } %>
     <a href="/deals"><%= t('deals') %></a>
     <a href="/wholesale"><%= t('wholesale') %></a>
     <a href="/favorites"><%= t('favorites') %></a>
+    <a href="/cart"><%= t('cart') %></a>
+    <a href="/track"><%= t('trackTitle') %></a>
+    <a href="/info/faq"><%= t('faq') %></a>
     <div class="drawer-prefs">
       <a href="<%= switchUrl('lang', 'en') %>" class="<%= lang === 'en' ? 'on' : '' %>">English</a>
       <a href="<%= switchUrl('lang', 'tr') %>" class="<%= lang === 'tr' ? 'on' : '' %>">Türkçe</a>
     </div>
-  </div>
+  </nav>
 </div>
 <main>

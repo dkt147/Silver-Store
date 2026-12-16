@@ -1,0 +1,15 @@
+<%- include('../partials/header') %>
+<div class="wrap crumbs"><a href="/"><%= t('home') %></a> / <span><%= t('trackTitle') %></span></div>
+<div class="wrap track">
+  <div class="panel">
+    <h1 class="page-title"><%= t('trackTitle') %></h1>
+    <p class="muted"><%= t('trackText') %></p>
+    <form class="fields" action="/track" method="get">
+      <label><%= t('orderNo') %> *<input name="no" value="<%= no %>" placeholder="261217-1234" required></label>
+      <label><%= t('email') %> *<input name="email" type="email" value="<%= email %>" autocomplete="email" required></label>
+      <% if (error) { %><div class="form-error full"><%= error %></div><% } %>
+      <button class="btn dark full"><%= t('trackBtn') %></button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

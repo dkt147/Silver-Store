@@ -23,8 +23,23 @@
     </div>
     <div class="panel">
       <h3><span class="step">3</span> <%= t('payment') %></h3>
-      <label class="pay-opt"><input type="radio" name="payment" value="transfer" checked><div><b><%= t('pay_transfer') %></b><span><%= t('pay_transferText') %></span></div></label>
-      <label class="pay-opt disabled"><input type="radio" name="payment" value="card" disabled><div><b><%= t('pay_card') %> <em class="soon"><%= t('soon') %></em></b><span><%= t('pay_cardText') %></span></div></label>
+      <label class="pay-opt"><input type="radio" name="payment" value="card"><div><b><%- icon('card', 18) %> <%= t('pay_card') %></b><span><%= t('pay_cardText') %></span></div><span class="card-marks"><i>VISA</i><i>Mastercard</i><i>TROY</i></span></label>
+      <div class="card-box" data-card-box hidden>
+        <p class="demo-banner"><%= t('cardDemo') %></p>
+        <div class="fields">
+          <%# No name attributes: card details are never sent to our server. The real form will be the payment provider's secure page. %>
+          <label class="full"><%= t('cardNumber') %><input inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000" maxlength="19" data-card-no></label>
+          <label class="full"><%= t('cardName') %><input autocomplete="off"></label>
+          <label><%= t('cardExp') %><input inputmode="numeric" autocomplete="off" placeholder="MM/YY" maxlength="5"></label>
+          <label><%= t('cardCvc') %><input inputmode="numeric" autocomplete="off" placeholder="•••" maxlength="4"></label>
+        </div>
+        <h4 class="inst-title"><%= t('installments') %></h4>
+        <div class="inst" data-inst></div>
+        <p class="small muted"><%= t('instNote') %></p>
+        <p class="secure-note"><%- icon('shield', 16) %> <%= t('securePay') %></p>
+      </div>
+      <label class="pay-opt"><input type="radio" name="payment" value="transfer" checked><div><b><%- icon('bank', 18) %> <%= t('pay_transfer') %></b><span><%= t('pay_transferText') %></span></div></label>
+      <label class="pay-opt disabled"><input type="radio" name="payment" value="cod" disabled><div><b><%- icon('truck', 18) %> <%= t('pay_cod') %> <em class="soon"><%= t('soon') %></em></b><span><%= t('pay_codText') %></span></div></label>
     </div>
   </section>
   <aside class="summary">
@@ -35,7 +50,7 @@
     <div class="sum-row total"><span><%= t('total') %></span><b data-total></b></div>
     <div class="form-error" data-error hidden></div>
     <button class="btn dark lg full" data-place><%= t('placeOrder') %></button>
-    <p class="small muted"><%= t('terms') %></p>
+    <p class="small muted"><%= t('terms') %> <a href="/info/distance-sales" target="_blank"><%= t('termsPage') %></a> · <a href="/info/privacy" target="_blank"><%= t('privacy') %></a></p>
   </aside>
 </form>
 <%- include('../partials/footer') %>

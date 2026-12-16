@@ -6,6 +6,12 @@ export const config = {
   email: process.env.STORE_EMAIL || 'info@example.com',
   phone: process.env.STORE_PHONE || '+90 000 000 00 00',
   whatsapp: process.env.STORE_WHATSAPP || '',
+  // Company details for the contact and legal pages (placeholders until the client sends them).
+  company: process.env.COMPANY_NAME || '[Şirket unvanı]',
+  address: process.env.COMPANY_ADDRESS || '[Açık adres]',
+  taxOffice: process.env.COMPANY_TAX_OFFICE || '[Vergi dairesi]',
+  taxNo: process.env.COMPANY_TAX_NO || '[Vergi no]',
+  mersis: process.env.COMPANY_MERSIS || '[MERSİS no]',
   defaultLang: 'en',
   langs: ['en', 'tr'],
   // Catalog prices are stored in USD and shown in the visitor's currency.
@@ -19,4 +25,8 @@ export const config = {
   freeShippingFrom: 75, // USD
   shippingFee: 9.9, // USD, below the free-shipping threshold
   returnDays: 30,
+  // Example installment surcharges for the checkout design; real rates come from the payment provider.
+  installmentRates: { 1: 0, 2: 0.03, 3: 0.045, 6: 0.085, 9: 0.12 },
+  // Payment methods that can actually place an order today. Card / cash on delivery need a provider first.
+  livePayments: ['transfer'],
 };

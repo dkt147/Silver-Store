@@ -5,13 +5,16 @@
   "description": "925 sterling silver jewelry store (storefront, cart, checkout, wholesale)",
   "type": "module",
   "main": "server.js",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
     "test": "node --test tests/"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
     "ejs": "^3.1.10",
     "express": "^4.21.2"
   }

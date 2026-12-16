@@ -1,0 +1,21 @@
+# Render Blueprint for the store (demo on the free plan).
+# Deploy: Render Dashboard → New → Blueprint → select this repository.
+# Note: the free plan has no persistent disk, so data/*.json (orders, support requests) resets on each
+# deploy or restart. Fine for the demo; use PostgreSQL (or a paid disk) before taking real orders.
+services:
+  - type: web
+    name: silver-store
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      # Support chat AI. Leave empty to use the built-in answers.
+      - key: ANTHROPIC_API_KEY
+        sync: false

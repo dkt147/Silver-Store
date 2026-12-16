@@ -2,13 +2,14 @@
 <div class="wrap thanks">
   <div class="thanks-icon"><%- icon('check', 40) %></div>
   <h1 class="page-title"><%= t('thanks') %></h1>
-  <p><%= t('orderNo') %>: <b><%= order.no %></b></p>
+  <p><%= t('orderNo') %>: <b><%= order.no %></b> · <%= t('orderStatus') %>: <b><%= t('status_' + order.status) %></b></p>
   <p class="muted"><%= t('thanksText', { email: order.customer.email }) %></p>
   <div class="panel order-box">
     <% for (const l of order.lines) { %><div class="sum-row"><span><%= l.qty %> × <%= l.name %><%= l.size ? ` (${l.size})` : '' %></span><b><%= money(l.lineTotal) %></b></div><% } %>
     <div class="sum-row"><span><%= t('shipping') %></span><b><%= order.shipping ? money(order.shipping) : t('free') %></b></div>
     <div class="sum-row total"><span><%= t('total') %></span><b><%= money(order.total) %></b></div>
   </div>
+  <p class="small muted"><%= t('saveLink') %></p>
   <a class="btn dark" href="/"><%= t('continueShopping') %></a>
 </div>
 <script>try { localStorage.removeItem('cart'); } catch {}</script>

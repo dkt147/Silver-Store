@@ -75,6 +75,7 @@
   $('[data-open-drawer]')?.addEventListener('click', () => { drawer.hidden = false; });
   $('[data-close-drawer]')?.addEventListener('click', () => { drawer.hidden = true; });
   drawer?.addEventListener('click', (e) => { if (e.target === drawer) drawer.hidden = true; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && drawer && !drawer.hidden) drawer.hidden = true; });
   $('[data-currency]')?.addEventListener('change', (e) => {
     const u = new URL(location.href);
     u.searchParams.set('cur', e.target.value);
@@ -235,7 +236,24 @@
     if (!c.lines.length) { location.href = '/cart'; return; }
     $('[data-mini-lines]').innerHTML = c.lines.map((l) => `<div class="mini"><img src="${esc(imgOf(l))}" alt=""><span>${l.qty} × ${esc(nameOf(l.name))}${l.size ? ` (${esc(l.size)})` : ''}</span><b>${money(l.lineTotal)}</b></div>`).join('');
     fillTotals(c);
+    renderInstallments(c.total);
   }
+  // Card payment is a design preview until a payment provider is connected (card details are never sent to us).
+  function renderInstallments(total) {
+    const box = $('[data-inst]');
+    if (!box) return;
+    box.innerHTML = Object.entries(S.instRates || { 1: 0 }).map(([n, rate], i) => {
+      const sum = total * (1 + rate);
+      return `<label><input type="radio" name="inst" value="${n}" ${i ? '' : 'checked'}><span>${n === '1' ? esc(tx('singlePay')) : esc(tx('nInst', { n }))}</span>`
+        + `<span class="pm">${n === '1' ? '' : esc(tx('perMonth', { amount: money(sum / Number(n)) }))}</span><b>${money(sum)}</b></label>`;
+    }).join('');
+  }
+  $$('input[name="payment"]', co || document.createElement('div')).forEach((r) => r.addEventListener('change', () => {
+    $('[data-card-box]').hidden = $('input[name="payment"]:checked', co)?.value !== 'card';
+  }));
+  $('[data-card-no]')?.addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1 ');
+  });
   function showErrors(form, err) {
     const box = $('[data-error]', form);
     box.textContent = err.message;
@@ -250,9 +268,10 @@
     btn.disabled = true;
     try {
       const v = values(co);
+      if (v.payment === 'card') throw Object.assign(new Error(tx('cardNotReady')), { data: {} });
       const r = await post('/api/orders', { items: cart.items(), payment: v.payment, note: v.note, customer: v });
       save('cart', []);
-      location.href = `/order/${encodeURIComponent(r.no)}`;
+      location.href = `/order/${encodeURIComponent(r.no)}?k=${encodeURIComponent(r.key)}`;
     } catch (err) {
       showErrors(co, err);
       btn.disabled = false;
@@ -301,6 +320,84 @@
           <a class="btn add" href="/p/${esc(p.slug)}">→</a>
         </div>
       </article>`).join('')}</div>`;
+  }
+
+  // ---------- support chat: AI answers first, live support on request ----------
+  const chatEl = $('[data-chat]');
+  if (chatEl) {
+    const panel = $('.chat-panel', chatEl);
+    const log = $('[data-chat-log]', chatEl);
+    const form = $('[data-chat-form]', chatEl);
+    const input = $('input', form);
+    const liveBtn = $('[data-chat-live]', chatEl);
+    const KEY = 'chat';
+    let history = (() => { try { return JSON.parse(sessionStorage.getItem(KEY)) || []; } catch { return []; } })();
+    const keep = () => { try { sessionStorage.setItem(KEY, JSON.stringify(history.slice(-30))); } catch {} };
+    // Site paths in answers (e.g. /p/chunky-hoop-earrings) become links; everything else stays plain text.
+    const linkify = (text) => esc(text).replace(/(^|[\s(])(\/(?:p|c|info)\/[\w-]+|\/(?:wholesale|all|deals|new|bestsellers|cart|favorites|track))(?=$|[\s).,!?])/g, '$1<a href="$2">$2</a>');
+    const bubble = (role, text) => {
+      const d = document.createElement('div');
+      d.className = `msg ${role === 'user' ? 'me' : 'bot'}`;
+      d.innerHTML = role === 'user' ? esc(text) : linkify(text);
+      log.append(d);
+      log.scrollTop = log.scrollHeight;
+      return d;
+    };
+    history.forEach((m) => bubble(m.role, m.content));
+    if (history.length) $('[data-chat-quick]', chatEl).hidden = true;
+    const showView = (live) => { $('[data-chat-view]', chatEl).hidden = live; $('[data-live-view]', chatEl).hidden = !live; };
+    const setOpen = (open) => {
+      panel.hidden = !open;
+      chatEl.classList.toggle('open', open);
+      $('[data-chat-toggle]', chatEl).setAttribute('aria-expanded', String(open));
+      if (open) { log.scrollTop = log.scrollHeight; setTimeout(() => input.focus(), 50); }
+    };
+    $('[data-chat-toggle]', chatEl).addEventListener('click', () => setOpen(true));
+    $('[data-chat-close]', chatEl).addEventListener('click', () => setOpen(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) setOpen(false); });
+    liveBtn.addEventListener('click', () => showView(true));
+    $('[data-chat-back]', chatEl).addEventListener('click', () => showView(false));
+
+    async function ask(text) {
+      text = text.trim();
+      if (!text) return;
+      $('[data-chat-quick]', chatEl).hidden = true;
+      history.push({ role: 'user', content: text.slice(0, 1000) });
+      keep();
+      bubble('user', text);
+      const wait = bubble('assistant', '•••');
+      wait.classList.add('typing');
+      $('button', form).disabled = true;
+      try {
+        const r = await post('/api/support/chat', { messages: history });
+        wait.remove();
+        history.push({ role: 'assistant', content: r.reply });
+        keep();
+        bubble('assistant', r.reply);
+        if (r.handoff) { liveBtn.classList.add('pulse'); setTimeout(() => showView(true), 900); }
+      } catch (err) {
+        wait.remove();
+        bubble('assistant', err.message && err.message !== 'Error' ? err.message : tx('chatError'));
+      }
+      $('button', form).disabled = false;
+    }
+    form.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value; input.value = ''; ask(v); });
+    $$('[data-q]', chatEl).forEach((b) => b.addEventListener('click', () => ask(b.dataset.q)));
+
+    const live = $('[data-live-form]', chatEl);
+    live.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = $('button', live);
+      btn.disabled = true;
+      try {
+        const r = await post('/api/support/ticket', { ...values(live), transcript: history, page: location.pathname });
+        live.hidden = true;
+        const ok = $('[data-live-ok]', chatEl);
+        ok.textContent = tx('chatSent', { no: r.no });
+        ok.hidden = false;
+      } catch (err) { showErrors(live, err); }
+      btn.disabled = false;
+    });
   }
 
   counts();

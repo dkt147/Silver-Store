@@ -1,0 +1,14 @@
+<%- include('../partials/header') %>
+<div class="wrap crumbs"><a href="/"><%= t('home') %></a> / <span><%= t(info.key) %></span></div>
+<div class="wrap info-layout">
+  <nav class="info-nav">
+    <% for (const p of INFO) { %><a href="/info/<%= p.slug %>" class="<%= p.slug === info.slug ? 'on' : '' %>"><%= t(p.key) %></a><% } %>
+    <a href="/track"><%= t('trackTitle') %></a>
+  </nav>
+  <article class="info-body">
+    <h1 class="page-title"><%= t(info.key) %></h1>
+    <% if (info.legal) { %><p class="demo-banner"><%= t('legalDraft') %></p><% } %>
+    <%- body %>
+  </article>
+</div>
+<%- include('../partials/footer') %>

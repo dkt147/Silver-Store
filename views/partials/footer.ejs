@@ -13,12 +13,12 @@
     </div>
     <div>
       <h4><%= t('help') %></h4>
+      <a href="/track"><%= t('trackTitle') %></a>
+      <a href="/info/shipping-returns"><%= t('shippingReturns') %></a>
+      <a href="/info/size-guide"><%= t('sizeGuide') %></a>
+      <a href="/info/faq"><%= t('faq') %></a>
+      <a href="/info/contact"><%= t('contact') %></a>
       <a href="/wholesale"><%= t('wholesale') %></a>
-      <a href="/cart"><%= t('cart') %></a>
-      <a href="/favorites"><%= t('favorites') %></a>
-      <span class="muted-link"><%= t('shippingReturns') %></span>
-      <span class="muted-link"><%= t('sizeGuide') %></span>
-      <span class="muted-link"><%= t('faq') %></span>
     </div>
     <div>
       <h4><%= t('newsletter') %></h4>
@@ -31,11 +31,47 @@
     </div>
   </div>
   <div class="wrap footer-bottom">
-    <span>© <%= new Date().getFullYear() %> <%= config.brand %> · <%= t('privacy') %> · <%= t('termsPage') %></span>
+    <span>© <%= new Date().getFullYear() %> <%= config.brand %> · <a href="/info/privacy"><%= t('privacy') %></a> · <a href="/info/distance-sales"><%= t('termsPage') %></a></span>
     <span class="pay-marks"><span>VISA</span><span>Mastercard</span><span>Troy</span><span><%= lang === 'tr' ? 'Havale/EFT' : 'Bank transfer' %></span></span>
   </div>
   <div class="wrap demo-note"><%= t('demoNote') %></div>
 </footer>
+<div class="chat" data-chat>
+  <button class="chat-fab" data-chat-toggle aria-label="<%= t('chatOpen') %>" aria-expanded="false"><%- icon('headset', 24) %><span><%= t('chatOpen') %></span></button>
+  <section class="chat-panel" role="dialog" aria-label="<%= t('chatTitle') %>" hidden>
+    <header class="chat-head">
+      <div class="chat-avatar"><%- icon('chat', 22) %></div>
+      <div class="chat-who"><b><%= t('chatTitle') %></b><span><i class="live-dot"></i><%= t('chatSub') %></span></div>
+      <button class="icon-btn" data-chat-close aria-label="Close"><%- icon('x', 20) %></button>
+    </header>
+    <div class="chat-view" data-chat-view>
+      <div class="chat-log" data-chat-log aria-live="polite"><div class="msg bot"><%= t('chatHello') %></div></div>
+      <div class="chat-quick" data-chat-quick>
+        <% for (const k of ['chatQ1', 'chatQ2', 'chatQ3', 'chatQ4']) { %><button type="button" data-q="<%= t(k) %>"><%= t(k) %></button><% } %>
+      </div>
+      <form class="chat-form" data-chat-form autocomplete="off">
+        <input name="q" placeholder="<%= t('chatPlaceholder') %>" maxlength="1000" aria-label="<%= t('chatPlaceholder') %>">
+        <button aria-label="<%= t('chatSend') %>"><%- icon('send', 19) %></button>
+      </form>
+      <button type="button" class="chat-live" data-chat-live><%- icon('headset', 17) %> <%= t('chatLive') %></button>
+      <p class="chat-note"><%= t('chatAiNote') %></p>
+    </div>
+    <div class="chat-view live-view" data-live-view hidden>
+      <h4><%= t('chatLiveTitle') %></h4>
+      <p class="small muted"><%= t('chatLiveText') %></p>
+      <form class="fields" data-live-form novalidate>
+        <label class="full"><%= t('chatName') %> *<input name="name" autocomplete="name" required></label>
+        <label class="full"><%= t('chatContact') %> *<input name="contact" autocomplete="email" required></label>
+        <label class="full"><%= t('chatMessage') %><textarea name="message" rows="3"></textarea></label>
+        <div class="form-error full" data-error hidden></div>
+        <button class="btn dark full"><%= t('chatSendReq') %></button>
+      </form>
+      <div class="live-ok" data-live-ok hidden></div>
+      <% if (config.whatsapp) { %><a class="btn wa full" href="https://wa.me/<%= config.whatsapp.replace(/\D/g, '') %>" target="_blank" rel="noopener"><%= t('chatWhatsapp') %></a><% } %>
+      <button type="button" class="chat-back" data-chat-back><%- icon('left', 16) %> <%= t('chatBack') %></button>
+    </div>
+  </section>
+</div>
 <div class="toast" hidden></div>
 <script src="/js/app.js" defer></script>
 </body>
